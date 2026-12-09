@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPORT STYLE — ระบบ POS ร้านเสื้อผ้ากีฬาออนไลน์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-lime-400 flex items-center justify-center text-slate-950 font-bold text-xl shadow">
+          ⚡
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-wide leading-tight">SPORT STYLE <span class="text-emerald-400 text-xs font-semibold px-2 py-0.5 bg-emerald-950/80 border border-emerald-500/30 rounded-full ml-1">ONLINE POS</span></h1>
+          <p class="text-xs text-slate-400">ระบบขายหน้าร้านออนไลน์ &amp; จัดการสต็อกเสื้อผ้ากีฬา</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
+        <button onclick="switchTab('pos')" id="tab-pos" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-emerald-500 text-slate-950 font-semibold shadow-sm">
+          🛒 หน้าขาย (POS)
+        </button>
+        <button onclick="switchTab('orders')" id="tab-orders" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          📦 ออเดอร์ออนไลน์ <span id="badge-pending" class="bg-amber-500 text-slate-950 text-xs font-bold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('inventory')" id="tab-inventory" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition">
+          👕 คลังสินค้า &amp; รูปภาพ
+        </button>
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition">
+          📊 สรุปยอดขาย
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+
+    <!-- ==================== TAB 1: POS REGISTER ==================== -->
+    <section id="view-pos" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Product Catalog -->
+      <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+        <!-- Search & Category Filter -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+            <input type="text" id="search-input" oninput="renderProducts()" placeholder="ค้นหาชื่อรุ่น, รหัสสินค้า (SKU)..."
+              class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="category-filters">
+            <button onclick="setCategory('ทั้งหมด')" class="cat-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap">ทั้งหมด</button>
+            <button onclick="setCategory('เสื้อวิ่ง/ออกกำลังกาย')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">เสื้อวิ่ง/ออกกำลังกาย</button>
+            <button onclick="setCategory('กางเกงกีฬา')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">กางเกงกีฬา</button>
+            <button onclick="setCategory('ชุดเซ็ต/วอร์ม')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">ชุดเซ็ต/วอร์ม</button>
+            <button onclick="setCategory('สปอร์ตบรา/เลกกิ้ง')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">สปอร์ตบรา/เลกกิ้ง</button>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Right: Cart & Online Order Checkout -->
+      <div class="lg:col-span-5 xl:col-span-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 flex flex-col h-[calc(100vh-115px)] sticky top-20">
+          <!-- Cart Header & Channel -->
+          <div class="p-4 border-b border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold text-slate-800 flex items-center gap-2">
+                <span>🛍️ รายการสั่งซื้อ</span>
+                <span id="cart-count" class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">0 ชิ้น</span>
+              </h2>
+              <button onclick="clearCart()" class="text-xs text-rose-500 hover:text-rose-700 font-medium">ล้างตะกร้า</button>
+            </div>
+
+            <!-- Online Sales Channel -->
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">ช่องทางขายออนไลน์</label>
+                <select id="order-channel" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="TikTok Shop">🎵 TikTok Shop</option>
+                  <option value="Shopee">🧡 Shopee</option>
+                  <option value="LINE OA">💚 LINE OA / แชท</option>
+                  <option value="Facebook / IG">💙 Facebook / IG</option>
+                  <option value="Lazada">💜 Lazada</option>
+                  <option value="หน้าร้าน / Walk-in">🏪 หน้าร้าน / Walk-in</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">ขนส่ง / ค่าจัดส่ง</label>
+                <select id="shipping-fee" onchange="updateCartSummary()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="0">ส่งฟรี (0 ฿)</option>
+                  <option value="35" selected>Flash / J&amp;T (35 ฿)</option>
+                  <option value="50">Kerry / EMS (50 ฿)</option>
+                  <option value="80">ส่งด่วน แมสเซนเจอร์ (80 ฿)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cart Items List -->
+          <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Discount & Totals -->
+          <div class="p-4 bg-slate-50 border-t border-slate-200/80 rounded-b-2xl space-y-3">
+            <!-- Promo / Discount -->
+            <div class="flex gap-2">
+              <input type="text" id="discount-input" placeholder="โค้ด SPORT10 หรือส่วนลด (บาท)"
+                class="flex-1 text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <button onclick="applyDiscount()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium rounded-lg transition">
+                ใช้ส่วนลด
+              </button>
+            </div>
+
+            <div class="space-y-1 text-xs text-slate-600">
+              <div class="flex justify-between">
+                <span>ยอดรวมสินค้า</span>
+                <span id="summary-subtotal" class="font-medium text-slate-800">฿0</span>
+              </div>
+              <div class="flex justify-between">
+                <span>ค่าจัดส่ง</span>
+                <span id="summary-shipping" class="font-medium text-slate-800">฿35</span>
+              </div>
+              <div class="flex justify-between text-emerald-600">
+                <span>ส่วนลด <span id="discount-label"></span></span>
+                <span id="summary-discount" class="font-medium">-฿0</span>
+              </div>
+              <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+                <span>ยอดสุทธิ</span>
+                <span id="summary-total" class="text-emerald-600">฿0</span>
+              </div>
+            </div>
+
+            <button onclick="openCheckoutModal()" id="btn-checkout" disabled
+              class="w-full py-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-slate-950 shadow-sm transition flex items-center justify-center gap-2">
+              <span>💳 ชำระเงิน &amp; ออกใบปะหน้าพัสดุ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ONLINE ORDERS ==================== -->
+    <section id="view-orders" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-lg text-slate-800">📦 จัดการออเดอร์ออนไลน์ &amp; เลขพัสดุ</h2>
+          <p class="text-xs text-slate-500">ตรวจสอบสถานะการชำระเงิน กรอกเลข Tracking และพิมพ์ใบปะหน้าพัสดุย้อนหลัง</p>
+        </div>
+        <div class="flex gap-2">
+          <select id="filter-order-status" onchange="renderOrders()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium">
+            <option value="all">สถานะทั้งหมด</option>
+            <option value="รอดำเนินการแพ็ค">🟡 รอดำเนินการแพ็ค</option>
+            <option value="จัดส่งแล้ว">🟢 จัดส่งแล้ว</option>
+            <option value="ยกเลิก">🔴 ยกเลิก</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INVENTORY & SIZES ==================== -->
+    <section id="view-inventory" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-lg text-slate-800">👕 คลังสินค้า Sport Style (แยกตามไซส์ &amp; รูปภาพ)</h2>
+          <p class="text-xs text-slate-500">ปรับเพิ่ม-ลดจำนวนสต็อกรายไซส์ (S, M, L, XL) แก้ไขรูปภาพ หรือเพิ่มสินค้าใหม่เข้าระบบ</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            🔄 รีเซ็ตข้อมูลตัวอย่าง
+          </button>
+          <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm transition">
+            + เพิ่มสินค้าใหม่
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th class="py-3.5 px-4">รูป / รหัส / สินค้า</th>
+                <th class="py-3.5 px-4">หมวดหมู่</th>
+                <th class="py-3.5 px-4">ราคาขาย</th>
+                <th class="py-3.5 px-4 text-center">ไซส์ S</th>
+                <th class="py-3.5 px-4 text-center">ไซส์ M</th>
+                <th class="py-3.5 px-4 text-center">ไซส์ L</th>
+                <th class="py-3.5 px-4 text-center">ไซส์ XL</th>
+                <th class="py-3.5 px-4 text-right">รวมสต็อก</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="hidden space-y-5">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">ยอดขายรวมทั้งหมด</p>
+          <p id="kpi-revenue" class="text-2xl font-bold text-slate-900 mt-1">฿0</p>
+          <p class="text-xs text-emerald-600 mt-1">ไม่รวมออเดอร์ที่ยกเลิก</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">จำนวนออเดอร์สำเร็จ</p>
+          <p id="kpi-orders" class="text-2xl font-bold text-slate-900 mt-1">0 ออเดอร์</p>
+          <p class="text-xs text-slate-500 mt-1">เฉลี่ยต่อบิล <span id="kpi-aov" class="font-semibold text-slate-700">฿0</span></p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">เสื้อผ้าที่ขายได้ทั้งหมด</p>
+          <p id="kpi-items" class="text-2xl font-bold text-slate-900 mt-1">0 ตัว</p>
+          <p class="text-xs text-slate-500 mt-1">รวมทุกไซส์และช่องทาง</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">ช่องทางขายดีอันดับ 1</p>
+          <p id="kpi-top-channel" class="text-2xl font-bold text-emerald-600 mt-1">-</p>
+          <p id="kpi-top-channel-val" class="text-xs text-slate-500 mt-1">฿0</p>
+        </div>
+      </div>
+
+      <!-- Breakdown by Channel & Top Products -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <h3 class="font-bold text-slate-800 mb-4">📱 สัดส่วนยอดขายแยกตามช่องทางออนไลน์</h3>
+          <div id="channel-breakdown" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <h3 class="font-bold text-slate-800 mb-4">🏆 สินค้าขายดี (Top Selling Items)</h3>
+          <div id="top-products-list" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL 1: SELECT SIZE & COLOR ==================== -->
+  <div id="variant-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-start gap-3">
+        <div class="flex items-center gap-3">
+          <img id="vm-image" src="" alt="Product" class="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0">
+          <div>
+            <span id="vm-sku" class="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">SKU</span>
+            <h3 id="vm-name" class="font-bold text-base text-slate-900 mt-1 leading-snug">ชื่อสินค้า</h3>
+            <p id="vm-price" class="text-emerald-600 font-bold text-base">฿0</p>
+          </div>
+        </div>
+        <button onclick="closeVariantModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Color Selection -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-2">เลือกสี</label>
+        <div id="vm-colors" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Size Selection -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-2">เลือกไซส์ (แสดงจำนวนคงเหลือ)</label>
+        <div id="vm-sizes" class="grid grid-cols-4 gap-2"></div>
+      </div>
+
+      <button onclick="confirmAddToCart()" id="vm-confirm-btn"
+        class="w-full py-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 text-slate-950 transition">
+        เพิ่มลงรายการสั่งซื้อ
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CHECKOUT & SHIPPING LABEL ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-auto space-y-5">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">💳 ยืนยันออเดอร์ &amp; ข้อมูลจัดส่งลูกค้า</h3>
+        <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Customer Info -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">ข้อมูลผู้รับพัสดุ</h4>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล / ชื่อบัญชีลูกค้า *</label>
+            <input type="text" id="cust-name" placeholder="เช่น คุณธนวัฒน์ (IG: @thanawat)"
+              class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">เบอร์โทรศัพท์ *</label>
+            <input type="tel" id="cust-phone" placeholder="08X-XXX-XXXX"
+              class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">ที่อยู่จัดส่ง / รหัสไปรษณีย์ *</label>
+            <textarea id="cust-address" rows="3" placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"
+              class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">วิธีชำระเงิน</h4>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500">
+                <input type="radio" name="payment-method" value="โอนเงิน / PromptPay" checked onchange="toggleQR(true)" class="accent-emerald-500">
+                <span class="text-xs font-semibold text-slate-800">📱 โอนเงิน / สแกน PromptPay QR</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500">
+                <input type="radio" name="payment-method" value="เก็บเงินปลายทาง (COD)" onchange="toggleQR(false)" class="accent-emerald-500">
+                <span class="text-xs font-semibold text-slate-800">🚚 เก็บเงินปลายทาง (COD)</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-emerald-500">
+                <input type="radio" name="payment-method" value="ชำระผ่านแพลตฟอร์ม" onchange="toggleQR(false)" class="accent-emerald-500">
+                <span class="text-xs font-semibold text-slate-800">🛍️ ชำระผ่านแพลตฟอร์ม (Shopee/TikTok)</span>
+              </label>
+            </div>
+
+            <!-- Simulated PromptPay QR -->
+            <div id="qr-box" class="mt-3 p-3 bg-white rounded-xl border border-slate-200 text-center">
+              <p class="text-[11px] font-semibold text-sky-800 mb-1">THAI QR PAYMENT • SPORT STYLE</p>
+              <div class="w-24 h-24 mx-auto bg-slate-900 text-white flex items-center justify-center rounded-lg text-[10px] font-mono p-2">
+                [QR PROMPTPAY]<br>SPORT STYLE
+              </div>
+              <p class="text-xs font-bold text-emerald-600 mt-1.5">ยอดโอน: <span id="qr-amount">฿0</span></p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+            <span class="text-xs text-slate-600">ยอดชำระสุทธิ</span>
+            <span id="modal-total" class="text-xl font-bold text-slate-900">฿0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCheckoutModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">ยกเลิก</button>
+        <button onclick="completeOrder()" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm">
+          ✅ บันทึกออเดอร์ &amp; พิมพ์ใบปะหน้า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RECEIPT & SHIPPING LABEL PRINT ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl my-auto space-y-4">
+      <div class="flex justify-between items-center no-print">
+        <h3 class="font-bold text-base text-slate-800">🖨️ ใบเสร็จ &amp; ใบปะหน้าพัสดุ</h3>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="print-area" class="border-2 border-slate-800 rounded-xl p-4 space-y-3 text-xs text-slate-900 bg-white">
+        <!-- Shop Header -->
+        <div class="flex justify-between items-start border-b-2 border-dashed border-slate-300 pb-3">
+          <div>
+            <h2 class="font-bold text-base tracking-wide">SPORT STYLE</h2>
+            <p class="text-[11px] text-slate-600">ร้านเสื้อผ้ากีฬาและแฟชั่นออกกำลังกายออนไลน์</p>
+            <p class="text-[11px] text-slate-600">โทร: 02-999-8888 | LINE: @sportstyle</p>
+          </div>
+          <div class="text-right">
+            <span id="rec-channel" class="inline-block px-2 py-0.5 bg-slate-900 text-white font-bold rounded text-[11px]">TikTok Shop</span>
+            <p id="rec-id" class="font-mono font-bold mt-1">#ORD-0000</p>
+            <p id="rec-date" class="text-[10px] text-slate-500">วันที่</p>
+          </div>
+        </div>
+
+        <!-- Shipping Label Box -->
+        <div class="border border-slate-400 rounded-lg p-3 bg-slate-50">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-[11px] uppercase bg-slate-800 text-white px-2 py-0.5 rounded">ผู้รับ (TO)</span>
+            <span id="rec-payment-badge" class="font-bold text-[11px] text-emerald-700">ชำระแล้ว</span>
+          </div>
+          <p id="rec-cust-name" class="font-bold text-sm mt-1">ชื่อลูกค้า</p>
+          <p id="rec-cust-phone" class="font-semibold text-xs">โทร: -</p>
+          <p id="rec-cust-address" class="text-xs text-slate-700 mt-0.5">ที่อยู่จัดส่ง</p>
+        </div>
+
+        <!-- Itemized List -->
+        <div>
+          <p class="font-bold mb-1.5 text-[11px] uppercase text-slate-500">รายการสินค้า</p>
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-slate-300 text-left">
+                <th class="py-1">สินค้า / ไซส์ / สี</th>
+                <th class="py-1 text-center">จำนวน</th>
+                <th class="py-1 text-right">รวม</th>
+              </tr>
+            </thead>
+            <tbody id="rec-items" class="divide-y divide-slate-200">
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="border-t border-dashed border-slate-400 pt-2 space-y-1 text-xs">
+          <div class="flex justify-between"><span>ยอดรวมสินค้า:</span><span id="rec-subtotal">฿0</span></div>
+          <div class="flex justify-between"><span>ค่าจัดส่ง:</span><span id="rec-shipping">฿0</span></div>
+          <div class="flex justify-between"><span>ส่วนลด:</span><span id="rec-discount">-฿0</span></div>
+          <div class="flex justify-between font-bold text-sm pt-1 border-t border-slate-300">
+            <span>ยอดสุทธิ (<span id="rec-pay-method">-</span>):</span>
+            <span id="rec-total">฿0</span>
+          </div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-500 pt-2 border-t border-slate-200">
+          ขอบคุณที่อุดหนุน SPORT STYLE • กรุณาถ่ายวิดีโอขณะแกะพัสดุเพื่อใช้เป็นหลักฐานเคลมสินค้า
+        </div>
+      </div>
+
+      <div class="flex gap-2 no-print">
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white transition">
+          🖨️ สั่งพิมพ์ใบปะหน้า / ใบเสร็จ
+        </button>
+        <button onclick="closeReceiptModal()" class="px-5 py-2.5 rounded-xl font-semibold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ADD NEW PRODUCT ==================== -->
+  <div id="add-product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-slate-900">+ เพิ่มสินค้าใหม่เข้า Sport Style</h3>
+        <button onclick="closeAddProductModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">รหัส SKU *</label>
+            <input type="text" id="np-sku" placeholder="เช่น SS-109" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">ราคาขาย (บาท) *</label>
+            <input type="number" id="np-price" placeholder="390" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">ชื่อสินค้า *</label>
+          <input type="text" id="np-name" placeholder="เช่น เสื้อวิ่ง Dry-Fit Aero Pro" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">ลิงก์รูปภาพสินค้า (Image URL)</label>
+          <input type="url" id="np-image" placeholder="https://images.unsplash.com/..." class="w-full border border-slate-200 rounded-lg px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">หมวดหมู่</label>
+            <select id="np-category" class="w-full border border-slate-200 rounded-lg px-2.5 py-2">
+              <option value="เสื้อวิ่ง/ออกกำลังกาย">เสื้อวิ่ง/ออกกำลังกาย</option>
+              <option value="กางเกงกีฬา">กางเกงกีฬา</option>
+              <option value="ชุดเซ็ต/วอร์ม">ชุดเซ็ต/วอร์ม</option>
+              <option value="สปอร์ตบรา/เลกกิ้ง">สปอร์ตบรา/เลกกิ้ง</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">สี (คั่นด้วยจุลภาค)</label>
+            <input type="text" id="np-colors" value="ดำ, ขาว, กรมท่า" class="w-full border border-slate-200 rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">จำนวนสต็อกเริ่มต้นแยกตามไซส์</label>
+          <div class="grid grid-cols-4 gap-2">
+            <div><span class="text-[10px] text-slate-500">S</span><input type="number" id="np-s" value="10" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-center"></div>
+            <div><span class="text-[10px] text-slate-500">M</span><input type="number" id="np-m" value="15" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-center"></div>
+            <div><span class="text-[10px] text-slate-500">L</span><input type="number" id="np-l" value="15" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-center"></div>
+            <div><span class="text-[10px] text-slate-500">XL</span><input type="number" id="np-xl" value="8" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-center"></div>
+          </div>
+        </div>
+      </div>
+      <button onclick="saveNewProduct()" class="w-full py-2.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-600 text-slate-950">
+        บันทึกสินค้าใหม่
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    แจ้งเตือน
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
